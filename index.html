@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Roda Makan — Pilih Menu Hari Ini</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff8ef;
+      --surface: #ffffff;
+      --surface-2: #fff2e4;
+      --ink: #29241f;
+      --muted: #82786e;
+      --line: #eee1d1;
+      --orange: #f2783b;
+      --orange-dark: #d85d25;
+      --green: #376b4a;
+      --green-soft: #eaf3e9;
+      --red: #c94d42;
+      --shadow: 0 16px 45px rgba(87, 57, 30, .11);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171613;
+      --surface: #24221e;
+      --surface-2: #302a24;
+      --ink: #f6efe6;
+      --muted: #b6a99b;
+      --line: #40382f;
+      --orange: #ff955d;
+      --orange-dark: #f2783b;
+      --green: #8bc49a;
+      --green-soft: #263a2c;
+      --red: #ff8175;
+      --shadow: 0 16px 45px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 5% 2%, rgba(255, 202, 143, .2), transparent 34%),
+        radial-gradient(ellipse at 95% 90%, rgba(155, 201, 150, .16), transparent 35%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .2s, color .2s;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(242, 120, 59, .35);
+      outline-offset: 2px;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 25px 0 50px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      font-size: 20px;
+    }
+
+    .top-actions { display: flex; gap: 8px; }
+
+    .icon-button, .secondary-button, .small-button {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform .16s, background .16s, border-color .16s;
+    }
+
+    .icon-button:hover, .secondary-button:hover, .small-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--orange);
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      font-size: 17px;
+    }
+
+    header { text-align: center; margin: 0 auto 25px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--orange-dark);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 15px 0 9px;
+      font-size: clamp(32px, 6vw, 56px);
+      letter-spacing: -.06em;
+      line-height: 1.03;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .subtitle {
+      max-width: 570px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+      gap: 20px;
+      align-items: center;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 29px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      box-shadow: var(--shadow);
+    }
+
+    .wheel-area {
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      padding: 7px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 490px);
+      aspect-ratio: 1;
+      padding: 14px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--surface), var(--surface-2));
+      box-shadow: 0 12px 30px rgba(79, 51, 26, .12), inset 0 0 0 1px var(--line);
+    }
+
+    canvas#wheel {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+    }
+
+    .pointer {
+      position: absolute;
+      z-index: 2;
+      top: 2px;
+      left: 50%;
+      width: 34px;
+      height: 43px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 3px 4px rgba(65, 43, 26, .28));
+      pointer-events: none;
+    }
+
+    .pointer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      border-radius: 5px;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      width: 57px;
+      height: 57px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 5px solid var(--surface);
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(97, 52, 23, .25);
+      font-size: 23px;
+      pointer-events: none;
+    }
+
+    .side-panel { padding: 12px 10px 12px 4px; }
+
+    .panel-heading {
+      margin: 0 0 6px;
+      font-size: 25px;
+      letter-spacing: -.04em;
+    }
+
+    .panel-copy {
+      margin: 0 0 19px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .field label, .field-label {
+      display: block;
+      margin: 0 0 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 45px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .field textarea { min-height: 75px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .75; }
+
+    .filter-extra {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 11px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .check-row input { accent-color: var(--orange); }
+
+    .mood-filter {
+      margin-top: 14px;
+    }
+
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .mood-chip {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .mood-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mood-chip span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 31px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      transition: .15s;
+    }
+
+    .mood-chip input:checked + span {
+      border-color: var(--orange);
+      background: color-mix(in srgb, var(--orange) 13%, var(--surface));
+      color: var(--orange-dark);
+    }
+
+    .mood-chip input:focus-visible + span {
+      outline: 3px solid rgba(242, 120, 59, .35);
+      outline-offset: 2px;
+    }
+
+    .match-count {
+      min-height: 18px;
+      margin: 12px 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .spin-button {
+      width: 100%;
+      min-height: 55px;
+      border: 0;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--orange), #f49b4e);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 9px 18px rgba(220, 103, 45, .23);
+      transition: transform .18s, box-shadow .18s, opacity .18s;
+    }
+
+    .spin-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 23px rgba(220, 103, 45, .3);
+    }
+
+    .spin-button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .spin-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .spin-options .field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .spin-options select {
+      min-height: 32px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      font-size: 11px;
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .below-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .section-card {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -.03em;
+    }
+
+    .section-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .secondary-button {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .small-button {
+      min-height: 30px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .food-list, .history-list {
+      display: grid;
+      gap: 8px;
+      max-height: 300px;
+      overflow: auto;
+    }
+
+    .food-row, .history-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--surface) 90%, var(--surface-2));
+    }
+
+    .food-emoji {
+      width: 37px;
+      height: 37px;
+      flex: 0 0 37px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 19px;
+    }
+
+    .food-info { min-width: 0; flex: 1; }
+
+    .food-name {
+      overflow: hidden;
+      margin: 0 0 3px;
+      font-size: 12px;
+      font-weight: 850;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .food-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .food-actions { display: flex; gap: 4px; }
+
+    .empty-state {
+      padding: 18px 10px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .history-time {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .danger { color: var(--red); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(25, 21, 17, .58);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s, visibility .2s;
+    }
+
+    .modal.show { opacity: 1; visibility: visible; }
+
+    .modal-card {
+      width: min(100%, 440px);
+      max-height: min(90vh, 760px);
+      overflow: auto;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      background: var(--surface);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .25);
+      transform: translateY(10px) scale(.98);
+      transition: transform .2s;
+    }
+
+    .modal.show .modal-card { transform: translateY(0) scale(1); }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -.04em;
+    }
+
+    .modal-subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .form-grid { display: grid; gap: 12px; }
+    .form-grid.two { grid-template-columns: 1fr 1fr; }
+
+    .form-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 17px;
+    }
+
+    .form-buttons button, .form-buttons a {
+      flex: 1;
+      min-height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .primary-action { background: var(--green); color: #fff; }
+    .cancel-action { background: var(--surface-2); color: var(--ink); }
+
+    .result-emoji {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 4px auto 13px;
+      border-radius: 21px;
+      background: var(--surface-2);
+      font-size: 33px;
+    }
+
+    .result-label {
+      margin: 0 0 6px;
+      color: var(--green);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .result-name {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: clamp(27px, 7vw, 37px);
+      letter-spacing: -.05em;
+    }
+
+    .result-meta {
+      margin: 0 0 17px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .provider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .provider-button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .provider-button.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .order-link, .close-button {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .order-link { background: var(--green); color: #fff; }
+    .close-button {
+      margin-top: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      z-index: 50;
+      width: max-content;
+      max-width: calc(100% - 30px);
+      padding: 12px 15px;
+      transform: translate(-50%, 14px);
+      border-radius: 12px;
+      background: #302920;
+      color: #fff;
+      text-align: center;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .file-input { display: none; }
+
+    .small-button:disabled, .secondary-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .again-button { width: 100%; min-height: 44px; margin-top: 8px; font-size: 13px; }
+
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
+      .wheel-area { width: min(100%, 520px); margin: 0 auto; }
+      .side-panel { padding: 7px 5px 8px; }
+      .below-grid { grid-template-columns: 1fr; }
+      .food-list, .history-list { max-height: 250px; }
+    }
+
+    @media (max-width: 460px) {
+      .page { width: calc(100% - 20px); padding-top: 16px; }
+      header { margin-bottom: 17px; }
+      .topbar { margin-bottom: 17px; }
+      .brand { font-size: 13px; }
+      .app { border-radius: 22px; padding: 11px; }
+      .wheel-wrap { padding: 10px; }
+      .pointer { top: 0; width: 28px; height: 36px; }
+      .wheel-center { width: 46px; height: 46px; font-size: 19px; }
+      .filters, .filter-extra { gap: 8px; }
+      .field input, .field select { font-size: 13px; }
+      .section-card { padding: 14px; }
+      .modal-card { padding: 19px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <div class="topbar">
+      <div class="brand"><span class="brand-icon">🍽️</span> Roda Makan</div>
+      <div class="top-actions">
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Aktifkan atau matikan suara" title="Suara">🔊</button>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema">🌙</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="eyebrow">✨ Biar nggak bingung makan apa</div>
+      <h1>Roda Keberuntungan <span>Makanan</span></h1>
+      <p class="subtitle">Atur budget dan mood-mu. Putar roda, lalu biarkan keberuntungan memilih menu hari ini!</p>
+    </header>
+
+    <section class="app" aria-label="Roda Keberuntungan Makanan">
+      <div class="wheel-area">
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" aria-label="Roda pilihan makanan"></canvas>
+          <div class="wheel-center" aria-hidden="true">🍴</div>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <h2 class="panel-heading">Lagi pengin apa?</h2>
+        <p class="panel-copy">Pilih filter yang cocok. Kamu juga bisa menambah menu sendiri di daftar bawah.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label for="budgetFilter">Budget</label>
+            <select id="budgetFilter">
+              <option value="all">Semua budget</option>
+              <option value="lt15">Di bawah Rp15.000</option>
+              <option value="15to30">Rp15.000–Rp30.000</option>
+              <option value="gt30">Di atas Rp30.000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchFilter">Cari menu</label>
+            <input id="searchFilter" type="search" placeholder="Contoh: bakso">
+          </div>
+        </div>
+
+        <div class="filter-extra">
+          <label class="check-row"><input type="checkbox" id="favoritesOnly"> Hanya favorit</label>
+          <label class="check-row"><input type="checkbox" id="noRepeat"> Hindari hasil terakhir</label>
+          <label class="check-row"><input type="checkbox" id="matchAll"> Cocok semua kategori</label>
+        </div>
+
+        <div class="mood-filter">
+          <span class="field-label">Mood / kategori</span>
+          <div class="mood-chips" id="moodFilters"></div>
+        </div>
+
+        <p class="match-count" id="matchCount" aria-live="polite"></p>
+        <button class="spin-button" id="spinButton" type="button">🎯 Putar Roda!</button>
+
+        <div class="spin-options">
+          <label class="field">Durasi
+            <select id="spinDuration" aria-label="Durasi putaran">
+              <option value="3">3 detik</option>
+              <option value="5" selected>5 detik</option>
+              <option value="7">7 detik</option>
+            </select>
+          </label>
+          <label class="field">Pemesanan
+            <select id="defaultProvider" aria-label="Platform pemesanan">
+              <option value="gofood">GoFood</option>
+              <option value="grab">GrabFood</option>
+              <option value="shopee">ShopeeFood</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">Tekan <b>Spasi</b> untuk memutar. Pilihanmu tersimpan otomatis di perangkat ini.</p>
+      </div>
+    </section>
+
+    <div class="below-grid">
+      <section class="section-card" aria-label="Daftar makanan">
+        <div class="section-title-row">
+          <h2 class="section-title">🍜 Daftar makanan</h2>
+          <div class="section-actions">
+            <button class="secondary-button" id="addFoodButton" type="button">＋ Tambah</button>
+            <button class="secondary-button" id="moreMenuButton" type="button">•••</button>
+          </div>
+        </div>
+        <div class="food-list" id="foodList"></div>
+      </section>
+
+      <section class="section-card" aria-label="Riwayat putaran">
+        <div class="section-title-row">
+          <h2 class="section-title">🕘 Riwayat pilihan</h2>
+          <div class="section-actions">
+            <button class="small-button" id="clearHistoryButton" type="button">Hapus riwayat</button>
+          </div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </div>
+
+    <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+  </main>
+
+  <div class="modal" id="foodModal" role="dialog" aria-modal="true" aria-labelledby="foodModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="foodModalTitle">Tambah makanan</h2>
+          <p class="modal-subtitle">Isi nama, harga, kategori, dan tautan opsional.</p>
+        </div>
+        <button class="icon-button modal-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="foodForm">
+        <input type="hidden" id="foodId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="foodName">Nama makanan</label>
+            <input id="foodName" required maxlength="50" placeholder="Contoh: Nasi goreng">
+          </div>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="foodPrice">Harga perkiraan (Rp)</label>
+              <input id="foodPrice" type="number" min="0" step="500" placeholder="20000">
+            </div>
+            <div class="field">
+              <label for="foodEmoji">Emoji</label>
+              <input id="foodEmoji" maxlength="4" placeholder="🍛">
+            </div>
+          </div>
+          <div class="field">
+            <label for="foodMoods">Kategori (pisahkan koma)</label>
+            <input id="foodMoods" placeholder="Pedas, Nasi">
+          </div>
+          <div class="field">
+            <label for="foodLink">Tautan pesan khusus (opsional)</label>
+            <input id="foodLink" type="url" placeholder="https://...">
+          </div>
+        </div>
+        <div class="form-buttons">
+          <button class="cancel-action modal-close" type="button">Batal</button>
+          <button class="primary-action" type="submit">Simpan makanan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultName">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div></div>
+        <button class="icon-button result-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="result-emoji" id="resultEmoji" aria-hidden="true">🤤</div>
+      <p class="result-label">Pilihanmu hari ini</p>
+      <h2 class="result-name" id="resultName"></h2>
+      <p class="result-meta" id="resultMeta"></p>
+      <div class="provider-row" aria-label="Pilih platform pemesanan">
+        <button class="provider-button" data-provider="gofood" type="button">GoFood</button>
+        <button class="provider-button" data-provider="grab" type="button">GrabFood</button>
+        <button class="provider-button" data-provider="shopee" type="button">ShopeeFood</button>
+      </div>
+      <a class="order-link" id="orderLink" href="#" target="_blank" rel="noopener noreferrer">Cari untuk dipesan ↗</a>
+      <button class="secondary-button again-button" id="spinAgainButton" type="button">🔄 Putar lagi</button>
+      <button class="close-button result-close" type="button">Tutup</button>
+    </div>
+  </div>
+
+  <div class="modal" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="menuTitle">Kelola data</h2>
+          <p class="modal-subtitle">Simpan cadangan atau kembalikan daftar awal.</p>
+        </div>
+        <button class="icon-button menu-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="form-grid">
+        <button class="secondary-button" id="exportButton" type="button">⬇️ Ekspor daftar makanan</button>
+        <button class="secondary-button" id="importButton" type="button">⬆️ Impor file JSON</button>
+        <button class="secondary-button danger" id="resetButton" type="button">↺ Kembalikan daftar bawaan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // @ts-nocheck
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "roda-makan-data-v2";
+      const THEME_KEY = "roda-makan-theme";
+      const SETTINGS_KEY = "roda-makan-settings";
+      const HISTORY_LIMIT = 12;
+
+      const CATEGORIES = [
+        "Berkuah", "Pedas", "Nasi", "Gorengan", "Manis",
+        "Mie", "Ayam", "Seafood", "Vegetarian", "Minuman", "Camilan"
+      ];
+
+      const COLORS = [
+        "#F28B54", "#F5BE66", "#7EAA83", "#87B7BA",
+        "#B493C6", "#E77F81", "#E5A76D", "#80A4C3",
+        "#D78762", "#88AE9A", "#C58BA8", "#D1A947"
+      ];
+
+      const DEFAULT_FOODS = [
+        { name: "Soto Ayam", price: 18000, moods: ["Berkuah", "Ayam"], emoji: "🍲" },
+        { name: "Bakso", price: 20000, moods: ["Berkuah"], emoji: "🍜" },
+        { name: "Seblak", price: 15000, moods: ["Pedas", "Mie"], emoji: "🌶️" },
+        { name: "Nasi Goreng", price: 22000, moods: ["Nasi"], emoji: "🍛" },
+        { name: "Pisang Goreng", price: 10000, moods: ["Gorengan", "Manis", "Camilan"], emoji: "🍌" },
+        { name: "Martabak Manis", price: 35000, moods: ["Manis", "Camilan"], emoji: "🥞" },
+        { name: "Mie Ayam", price: 18000, moods: ["Mie", "Ayam"], emoji: "🍜" },
+        { name: "Ayam Geprek", price: 22000, moods: ["Pedas", "Ayam", "Nasi"], emoji: "🍗" },
+        { name: "Gudeg", price: 30000, moods: ["Nasi"], emoji: "🍛" },
+        { name: "Tahu Isi", price: 8000, moods: ["Gorengan", "Camilan"], emoji: "🧆" },
+        { name: "Klepon", price: 10000, moods: ["Manis", "Camilan"], emoji: "🍡" },
+        { name: "Rawon", price: 35000, moods: ["Berkuah", "Nasi"], emoji: "🍲" },
+        { name: "Rendang", price: 38000, moods: ["Nasi"], emoji: "🍛" },
+        { name: "Cireng", price: 10000, moods: ["Gorengan", "Camilan"], emoji: "🧆" },
+        { name: "Pempek", price: 25000, moods: ["Pedas"], emoji: "🍥" },
+        { name: "Es Cendol", price: 12000, moods: ["Manis", "Minuman"], emoji: "🧋" },
+        { name: "Sate Ayam", price: 30000, moods: ["Ayam", "Nasi"], emoji: "🍢" },
+        { name: "Lontong Sayur", price: 18000, moods: ["Berkuah", "Nasi"], emoji: "🥣" },
+        { name: "Bakwan", price: 5000, moods: ["Gorengan", "Camilan"], emoji: "🥟" },
+        { name: "Ayam Penyet", price: 24000, moods: ["Pedas", "Ayam", "Nasi"], emoji: "🍗" },
+        { name: "Pecel Lele", price: 20000, moods: ["Seafood", "Pedas", "Nasi"], emoji: "🐟" },
+        { name: "Ikan Bakar", price: 32000, moods: ["Seafood", "Nasi"], emoji: "🐟" },
+        { name: "Gado-gado", price: 18000, moods: ["Vegetarian"], emoji: "🥗" },
+        { name: "Tempe Mendoan", price: 9000, moods: ["Vegetarian", "Gorengan", "Camilan"], emoji: "🥬" },
+        { name: "Es Campur", price: 15000, moods: ["Minuman", "Manis"], emoji: "🍧" }
+      ].map(food => ({
+        id: makeId(),
+        ...food,
+        link: "",
+        favorite: false
+      }));
+
+      const $ = selector => document.querySelector(selector);
+      const $$ = selector => [...document.querySelectorAll(selector)];
+
+      const wheel = $("#wheel");
+      const ctx = wheel.getContext("2d");
+      const spinButton = $("#spinButton");
+      const budgetFilter = $("#budgetFilter");
+      const searchFilter = $("#searchFilter");
+      const moodFilters = $("#moodFilters");
+      const matchCount = $("#matchCount");
+      const foodList = $("#foodList");
+      const historyList = $("#historyList");
+      const foodModal = $("#foodModal");
+      const resultModal = $("#resultModal");
+      const menuModal = $("#menuModal");
+      const toastElement = $("#toast");
+
+      let state = loadState();
+      let rotation = 0;
+      let shownFoods = [];
+      let spinning = false;
+      let activeFood = null;
+      let activeProvider = "gofood";
+      let toastTimer;
+      let canvasDpr = 1;
+      let resizeObserver;
+      let audioContext = null;
+      let confettiFrame = 0;
+
+      function makeId() {
+        return "food-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function normalizeFood(food) {
+        if (!food || typeof food.name !== "string" || !food.name.trim()) return null;
+
+        const moods = Array.isArray(food.moods)
+          ? food.moods.filter(value => typeof value === "string").map(value => value.trim()).filter(Boolean)
+          : typeof food.mood === "string" ? [food.mood] : [];
+
+        return {
+          id: typeof food.id === "string" ? food.id : makeId(),
+          name: food.name.trim().slice(0, 50),
+          price: Number.isFinite(Number(food.price)) && Number(food.price) >= 0 ? Number(food.price) : 0,
+          moods,
+          emoji: typeof food.emoji === "string" && food.emoji.trim() ? food.emoji.trim().slice(0, 4) : "🍽️",
+          link: typeof food.link === "string" && /^https?:\/\//i.test(food.link.trim()) ? food.link.trim() : "",
+          favorite: Boolean(food.favorite)
+        };
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.foods)) {
+            return {
+              foods: saved.foods.map(normalizeFood).filter(Boolean),
+              history: Array.isArray(saved.history) ? saved.history.slice(0, HISTORY_LIMIT) : []
+            };
+          }
+        } catch (error) {
+          console.warn("Data lokal tidak dapat dibaca:", error);
+        }
+
+        return { foods: DEFAULT_FOODS, history: [] };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          showToast("Penyimpanan lokal gagal. Ruang penyimpanan mungkin penuh.");
+        }
+      }
+
+      function loadSettings() {
+        try {
+          return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      const settings = loadSettings();
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+            sound: soundEnabled,
+            provider: $("#defaultProvider").value,
+            duration: $("#spinDuration").value,
+            noRepeat: $("#noRepeat").checked
+          }));
+        } catch {}
+      }
+
+      let soundEnabled = settings.sound !== false;
+
+      function formatPrice(price) {
+        if (!price) return "Harga belum diisi";
+        return "Rp" + new Intl.NumberFormat("id-ID").format(price);
+      }
+
+      function selectedMoods() {
+        return $$("#moodFilters input:checked").map(input => input.value);
+      }
+
+      function getFilteredFoods() {
+        const budget = budgetFilter.value;
+        const query = searchFilter.value.trim().toLocaleLowerCase("id");
+        const moods = selectedMoods();
+        const favoritesOnly = $("#favoritesOnly").checked;
+        const matchAll = $("#matchAll").checked;
+        
+        let result = state.foods.filter(food => {
+          const matchesBudget = budget === "all" ||
+            (budget === "lt15" && food.price > 0 && food.price < 15000) ||
+            (budget === "15to30" && food.price >= 15000 && food.price <= 30000) ||
+            (budget === "gt30" && food.price > 30000);
+          const matchesMood = moods.length === 0 ||
+            (matchAll ? moods.every(mood => food.moods.includes(mood)) : moods.some(mood => food.moods.includes(mood)));
+          const matchesSearch = !query || food.name.toLocaleLowerCase("id").includes(query);
+          const matchesFavorite = !favoritesOnly || food.favorite;
+                    return matchesBudget && matchesMood && matchesSearch && matchesFavorite;
+        });
+
+        return result;
+      }
+
+      function renderMoodFilters() {
+        const checked = new Set(selectedMoods());
+        const used = new Set(state.foods.flatMap(food => food.moods));
+        const extras = [...used].filter(mood => !CATEGORIES.includes(mood)).sort((a, b) => a.localeCompare(b, "id"));
+        const moodList = [...CATEGORIES.filter(mood => used.has(mood)), ...extras];
+        moodFilters.replaceChildren();
+        moodList.forEach(mood => {
+          const label = document.createElement("label");
+          label.className = "mood-chip";
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = mood;
+          input.checked = checked.has(mood);
+          input.addEventListener("change", updateWheel);
+
+          const span = document.createElement("span");
+          span.textContent = mood;
+          label.append(input, span);
+          moodFilters.append(label);
+        });
+      }
+
+      function updateWheel() {
+        if (spinning) return;
+        shownFoods = getFilteredFoods();
+        matchCount.textContent = shownFoods.length
+          ? `${shownFoods.length} makanan cocok dengan filter`
+          : "Belum ada yang cocok. Coba ubah filter atau tambah makanan.";
+        spinButton.disabled = shownFoods.length === 0;
+        drawWheel();
+      }
+
+      function drawWheel() {
+        const rect = wheel.getBoundingClientRect();
+        const size = rect.width;
+        if (!size) return;
+
+        ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+        ctx.clearRect(0, 0, size, size);
+
+        const center = size / 2;
+        const radius = center - 3;
+
+        if (!shownFoods.length) {
+          ctx.beginPath();
+          ctx.arc(center, center, radius, 0, Math.PI * 2);
+          ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#f4ede4";
+          ctx.fill();
+          ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#776e64";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "700 14px system-ui, sans-serif";
+          ctx.fillText("Tambah makanan dulu!", center, center);
+          return;
+        }
+
+        const step = (Math.PI * 2) / shownFoods.length;
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(rotation);
+
+        shownFoods.forEach((food, index) => {
+          const start = -Math.PI / 2 + index * step;
+          const end = start + step;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, radius, start, end);
+          ctx.closePath();
+          let colorIndex = index % COLORS.length;
+          if (index > 0 && index === shownFoods.length - 1 && colorIndex === 0) colorIndex = 5;
+          ctx.fillStyle = COLORS[colorIndex];
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,.9)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.save();
+          const middle = start + step / 2;
+          ctx.rotate(middle);
+          const flip = Math.cos(middle) < 0;
+          if (flip) ctx.rotate(Math.PI);
+          ctx.textAlign = flip ? "left" : "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#fff";
+          ctx.shadowColor = "rgba(46,34,24,.35)";
+          ctx.shadowBlur = 3;
+
+          const fontSize = Math.max(8, Math.min(14, 150 / shownFoods.length + 6));
+          ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+          const maxWidth = radius * .55;
+          let label = food.name;
+          while (ctx.measureText(label).width > maxWidth && label.length > 4) {
+            label = label.slice(0, -2) + "…";
+          }
+          const textX = flip ? -radius * .72 : radius * .72;
+          ctx.fillText(label, textX, 0, maxWidth);
+
+          const emojiSize = Math.max(10, Math.min(20, fontSize + 4));
+          ctx.font = `${emojiSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(food.emoji || "", flip ? -radius * .87 : radius * .87, 0);
+          ctx.restore();
+        });
+
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,.95)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      function resizeCanvas() {
+        const rect = wheel.getBoundingClientRect();
+        if (!rect.width) return;
+        canvasDpr = Math.min(window.devicePixelRatio || 1, 2);
+        wheel.width = Math.round(rect.width * canvasDpr);
+        wheel.height = Math.round(rect.height * canvasDpr);
+        drawWheel();
+      }
+
+      function renderFoodList() {
+        foodList.replaceChildren();
+        if (!state.foods.length) {
+          foodList.append(makeEmpty("Daftarmu masih kosong. Tambahkan makanan dulu!"));
+          return;
+        }
+
+        state.foods.forEach(food => {
+          const row = document.createElement("div");
+          row.className = "food-row";
+
+          const emoji = document.createElement("span");
+          emoji.className = "food-emoji";
+          emoji.textContent = food.emoji || "🍽️";
+
+          const info = document.createElement("div");
+          info.className = "food-info";
+
+          const name = document.createElement("p");
+          name.className = "food-name";
+          name.textContent = food.name;
+
+          const meta = document.createElement("p");
+          meta.className = "food-meta";
+          meta.textContent = `${formatPrice(food.price)} · ${food.moods.length ? food.moods.join(", ") : "Tanpa kategori"}`;
+
+          info.append(name, meta);
+
+          const actions = document.createElement("div");
+          actions.className = "food-actions";
+
+          const favorite = makeSmallButton(food.favorite ? "★" : "☆", food.favorite ? "Hapus dari favorit" : "Jadikan favorit");
+          favorite.addEventListener("click", () => {
+            food.favorite = !food.favorite;
+            saveState();
+            renderFoodList();
+            updateWheel();
+          });
+
+          const edit = makeSmallButton("✎", "Edit makanan");
+          edit.addEventListener("click", () => openFoodEditor(food));
+
+          const remove = makeSmallButton("✕", "Hapus makanan");
+          remove.classList.add("danger");
+          remove.addEventListener("click", () => {
+            if (!confirm(`Hapus "${food.name}" dari daftar?`)) return;
+            state.foods = state.foods.filter(item => item.id !== food.id);
+            saveState();
+            renderAll();
+            showToast("Makanan dihapus.");
+          });
+
+          actions.append(favorite, edit, remove);
+          row.append(emoji, info, actions);
+          foodList.append(row);
+        });
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        if (!state.history.length) {
+          historyList.append(makeEmpty("Hasil putaranmu akan muncul di sini."));
+          return;
+        }
+
+        state.history.forEach((entry, index) => {
+          const row = document.createElement("div");
+          row.className = "history-row";
+
+          const emoji = document.createElement("span");
+          emoji.className = "food-emoji";
+          emoji.textContent = entry.food?.emoji || "🍽️";
+
+          const info = document.createElement("div");
+          info.className = "food-info";
+          const name = document.createElement("p");
+          name.className = "food-name";
+          name.textContent = entry.food?.name || "Makanan";
+          const time = document.createElement("span");
+          time.className = "history-time";
+          time.textContent = new Date(entry.time).toLocaleString("id-ID", {
+            day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+          });
+          info.append(name, time);
+
+          const again = makeSmallButton("↻", "Pilih menu ini lagi");
+          again.addEventListener("click", () => {
+            const food = state.foods.find(item => item.id === entry.food?.id) || normalizeFood(entry.food);
+            if (!food) return;
+            activeFood = food;
+            showResult(food, false);
+          });
+
+          row.append(emoji, info, again);
+          historyList.append(row);
+        });
+      }
+
+      function makeEmpty(text) {
+        const element = document.createElement("div");
+        element.className = "empty-state";
+        element.textContent = text;
+        return element;
+      }
+
+      function makeSmallButton(text, label) {
+        const button = document.createElement("button");
+        button.className = "small-button";
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        return button;
+      }
+
+      function renderAll() {
+        renderMoodFilters();
+        renderFoodList();
+        renderHistory();
+        updateWheel();
+      }
+
+      function showToast(message) {
+        toastElement.textContent = message;
+        toastElement.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastElement.classList.remove("show"), 2600);
+      }
+
+      const modalOrigins = new Map();
+
+      function openModal(modal) {
+        if (!modal.classList.contains("show")) modalOrigins.set(modal, document.activeElement);
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+          if (!modal.contains(document.activeElement)) modal.querySelector("button, input, select")?.focus();
+        }, 80);
+      }
+
+      function closeModal(modal) {
+        if (!modal.classList.contains("show")) return;
+        modal.classList.remove("show");
+        if (!$(".modal.show")) document.body.style.overflow = "";
+        const origin = modalOrigins.get(modal);
+        modalOrigins.delete(modal);
+        if (origin && document.contains(origin) && !origin.disabled) origin.focus();
+      }
+
+      function openFoodEditor(food = null) {
+        $("#foodForm").reset();
+        $("#foodId").value = food?.id || "";
+        $("#foodName").value = food?.name || "";
+        $("#foodPrice").value = food?.price || "";
+        $("#foodEmoji").value = food?.emoji || "";
+        $("#foodMoods").value = food?.moods?.join(", ") || "";
+        $("#foodLink").value = food?.link || "";
+        $("#foodModalTitle").textContent = food ? "Edit makanan" : "Tambah makanan";
+        openModal(foodModal);
+        setTimeout(() => $("#foodName").focus(), 60);
+      }
+
+      $("#foodForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const id = $("#foodId").value;
+        const moods = $("#foodMoods").value.split(",").map(value => value.trim()).filter(Boolean);
+        const link = $("#foodLink").value.trim();
+
+        if (link && !/^https?:\/\//i.test(link)) {
+          showToast("Tautan harus diawali http:// atau https://");
+          return;
+        }
+
+        const food = normalizeFood({
+          id: id || makeId(),
+          name: $("#foodName").value,
+          price: $("#foodPrice").value || 0,
+          emoji: $("#foodEmoji").value || "🍽️",
+          moods,
+          link,
+          favorite: id ? Boolean(state.foods.find(item => item.id === id)?.favorite) : false
+        });
+
+        if (!food) return;
+
+        const duplicate = state.foods.some(item => item.id !== food.id &&
+          item.name.toLocaleLowerCase("id") === food.name.toLocaleLowerCase("id"));
+        if (duplicate) {
+          showToast("Makanan dengan nama itu sudah ada.");
+          return;
+        }
+
+        if (id) {
+          state.foods = state.foods.map(item => item.id === id ? food : item);
+          showToast("Perubahan makanan disimpan.");
+        } else {
+          state.foods.unshift(food);
+          showToast("Makanan berhasil ditambahkan.");
+        }
+
+        saveState();
+        closeModal(foodModal);
+        renderAll();
+      });
+
+      function addToHistory(food) {
+        state.history.unshift({ food: { ...food }, time: new Date().toISOString() });
+        state.history = state.history.slice(0, HISTORY_LIMIT);
+        saveState();
+        renderHistory();
+      }
+
+      function spin() {
+        if (spinning) return;
+
+        const choices = getFilteredFoods();
+        if (!choices.length) {
+          updateWheel();
+          showToast("Tidak ada makanan yang cocok dengan filter.");
+          return;
+        }
+
+        shownFoods = choices;
+        spinning = true;
+        prepareAudio();
+        spinButton.disabled = true;
+        setFiltersDisabled(true);
+
+        const lastId = state.history[0]?.food?.id;
+        let pool = choices.map((_, index) => index);
+        if ($("#noRepeat").checked) {
+          const others = pool.filter(index => choices[index].id !== lastId);
+          if (others.length) pool = others;
+        }
+        const selectedIndex = pool[Math.floor(Math.random() * pool.length)];
+        const step = (Math.PI * 2) / choices.length;
+        const target = (((-(selectedIndex + .5) * step) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const current = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const turns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const distance = turns + ((target - current + Math.PI * 2) % (Math.PI * 2));
+        const startRotation = rotation;
+        const duration = Number($("#spinDuration").value) * 1000;
+        const startTime = performance.now();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const actualDuration = reduceMotion ? Math.min(duration, 700) : duration;
+
+        function animate(now) {
+          const progress = Math.min((now - startTime) / actualDuration, 1);
+          const eased = 1 - Math.pow(1 - progress, 4);
+          rotation = startRotation + distance * eased;
+          drawWheel();
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            rotation = target;
+            drawWheel();
+            spinning = false;
+            setFiltersDisabled(false);
+            activeFood = choices[selectedIndex];
+            addToHistory(activeFood);
+            playWinSound();
+            launchConfetti();
+            showResult(activeFood, true);
+            updateWheel();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function setFiltersDisabled(disabled) {
+        [
+          budgetFilter, searchFilter, $("#favoritesOnly"), $("#noRepeat"),
+          $("#spinDuration"), $("#defaultProvider"), $("#matchAll"),
+          $("#addFoodButton"), $("#moreMenuButton"), $("#clearHistoryButton")
+        ].forEach(element => element.disabled = disabled);
+        $$("#moodFilters input").forEach(element => element.disabled = disabled);
+        $$("#foodList button, #historyList button").forEach(element => element.disabled = disabled);
+      }
+
+      function showResult(food, focusClose = true) {
+        activeFood = food;
+        activeProvider = $("#defaultProvider").value;
+        $("#resultEmoji").textContent = food.emoji || "🤤";
+        $("#resultName").textContent = food.name;
+        $("#resultMeta").textContent = `${formatPrice(food.price)}${food.moods?.length ? " · " + food.moods.join(", ") : ""}`;
+        updateOrderLink();
+        openModal(resultModal);
+        if (focusClose) setTimeout(() => $(".result-close")?.focus(), 60);
+      }
+
+      function makeOrderUrl(food, provider) {
+        if (food.link) return food.link;
+        const query = encodeURIComponent(food.name);
+
+        if (provider === "grab") {
+          return `https://food.grab.com/id/id/restaurants?search=${query}`;
+        }
+        if (provider === "shopee") {
+          return `https://shopee.co.id/m/shopeefood?keyword=${query}`;
+        }
+        return `https://gofood.co.id/search?q=${query}`;
+      }
+
+      function updateOrderLink() {
+        if (!activeFood) return;
+        $("#orderLink").href = makeOrderUrl(activeFood, activeProvider);
+        $$(".provider-button").forEach(button => {
+          button.classList.toggle("active", button.dataset.provider === activeProvider);
+        });
+      }
+
+      function prepareAudio() {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext ||= new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume();
+        } catch (error) {
+          console.warn("Audio tidak tersedia:", error);
+        }
+      }
+
+      function playWinSound() {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext ||= new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume();
+
+          [523.25, 659.25, 783.99].forEach((frequency, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(.0001, audioContext.currentTime + index * .12);
+            gain.gain.exponentialRampToValueAtTime(.12, audioContext.currentTime + index * .12 + .02);
+            gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + index * .12 + .25);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime + index * .12);
+            oscillator.stop(audioContext.currentTime + index * .12 + .27);
+          });
+        } catch (error) {
+          console.warn("Audio tidak tersedia:", error);
+        }
+      }
+
+      function launchConfetti() {
+        const canvas = $("#confetti");
+        const confettiCtx = canvas.getContext("2d");
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * window.innerHeight * .35,
+          size: 4 + Math.random() * 6,
+          speed: 2 + Math.random() * 4,
+          drift: (Math.random() - .5) * 2.5,
+          rotation: Math.random() * Math.PI,
+          spin: (Math.random() - .5) * .18,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        }));
+
+        cancelAnimationFrame(confettiFrame);
+        const start = performance.now();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function frame(now) {
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          pieces.forEach(piece => {
+            piece.y += piece.speed;
+            piece.x += piece.drift;
+            piece.rotation += piece.spin;
+            confettiCtx.save();
+            confettiCtx.translate(piece.x, piece.y);
+            confettiCtx.rotate(piece.rotation);
+            confettiCtx.fillStyle = piece.color;
+            confettiCtx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * .65);
+            confettiCtx.restore();
+          });
+
+          if (now - start < (reduceMotion ? 500 : 2200)) {
+            confettiFrame = requestAnimationFrame(frame);
+          } else {
+            confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          }
+        }
+
+        confettiFrame = requestAnimationFrame(frame);
+      }
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        $("#themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
+        $("#themeToggle").setAttribute("aria-label", theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+        try { localStorage.setItem(THEME_KEY, theme); } catch {}
+        drawWheel();
+      }
+
+      function exportFoods() {
+        const blob = new Blob([JSON.stringify({ foods: state.foods, history: state.history }, null, 2)], {
+          type: "application/json"
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "daftar-makanan-roda.json";
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast("Daftar makanan berhasil diekspor.");
+      }
+
+      function importFoods(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            const importedFoods = Array.isArray(data) ? data : data.foods;
+            if (!Array.isArray(importedFoods)) throw new Error("Format file tidak sesuai.");
+            const foods = importedFoods.map(normalizeFood).filter(Boolean);
+            if (!foods.length) throw new Error("Tidak ada makanan valid di file.");
+
+            if (!confirm(`Impor ${foods.length} makanan? Daftar saat ini akan diganti.`)) return;
+            state.foods = foods;
+            state.history = Array.isArray(data.history) ? data.history.slice(0, HISTORY_LIMIT) : state.history;
+            saveState();
+            closeModal(menuModal);
+            renderAll();
+            showToast("Daftar makanan berhasil diimpor.");
+          } catch (error) {
+            showToast(error.message || "File JSON tidak valid.");
+          }
+          $("#importFile").value = "";
+        };
+        reader.onerror = () => showToast("File tidak dapat dibaca.");
+        reader.readAsText(file);
+      }
+
+      function trapTab(event) {
+        if (event.key !== "Tab") return;
+        const modal = $$(".modal.show").pop();
+        if (!modal) return;
+        const items = [...modal.querySelectorAll("button, [href], input:not([type=hidden]), select, textarea")]
+          .filter(element => !element.disabled && element.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!modal.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      // Events
+      $("#spinAgainButton").addEventListener("click", () => {
+        closeModal(resultModal);
+        setTimeout(spin, 300);
+      });
+      $("#addFoodButton").addEventListener("click", () => openFoodEditor());
+      $("#moreMenuButton").addEventListener("click", () => openModal(menuModal));
+      spinButton.addEventListener("click", spin);
+
+      [budgetFilter, searchFilter, $("#favoritesOnly"), $("#noRepeat"), $("#matchAll")].forEach(element => {
+        element.addEventListener(element === searchFilter ? "input" : "change", updateWheel);
+      });
+
+      $("#clearHistoryButton").addEventListener("click", () => {
+        if (!state.history.length) return showToast("Riwayat masih kosong.");
+        if (!confirm("Hapus semua riwayat putaran?")) return;
+        state.history = [];
+        saveState();
+        renderHistory();
+        updateWheel();
+        showToast("Riwayat dihapus.");
+      });
+
+      $$(".modal-close").forEach(button => button.addEventListener("click", () => closeModal(foodModal)));
+      $$(".result-close").forEach(button => button.addEventListener("click", () => closeModal(resultModal)));
+      $$(".menu-close").forEach(button => button.addEventListener("click", () => closeModal(menuModal)));
+
+      [foodModal, resultModal, menuModal].forEach(modal => {
+        modal.addEventListener("click", event => {
+          if (event.target === modal) closeModal(modal);
+        });
+      });
+
+      $$(".provider-button").forEach(button => {
+        button.addEventListener("click", () => {
+          activeProvider = button.dataset.provider;
+          updateOrderLink();
+        });
+      });
+
+      $("#defaultProvider").addEventListener("change", () => {
+        saveSettings();
+        if (!resultModal.classList.contains("show")) return;
+        activeProvider = $("#defaultProvider").value;
+        updateOrderLink();
+      });
+
+      $("#spinDuration").addEventListener("change", saveSettings);
+      $("#noRepeat").addEventListener("change", saveSettings);
+
+      $("#soundToggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        $("#soundToggle").textContent = soundEnabled ? "🔊" : "🔇";
+        showToast(soundEnabled ? "Suara diaktifkan." : "Suara dimatikan.");
+        saveSettings();
+      });
+
+      $("#themeToggle").addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme || "light";
+        setTheme(current === "dark" ? "light" : "dark");
+      });
+
+      $("#exportButton").addEventListener("click", exportFoods);
+      $("#importButton").addEventListener("click", () => $("#importFile").click());
+      $("#importFile").addEventListener("change", event => importFoods(event.target.files[0]));
+
+      $("#resetButton").addEventListener("click", () => {
+        if (!confirm("Kembalikan daftar makanan ke bawaan? Daftar dan riwayat saat ini akan diganti.")) return;
+        state.foods = DEFAULT_FOODS.map(food => ({ ...food, id: makeId() }));
+        state.history = [];
+        saveState();
+        closeModal(menuModal);
+        renderAll();
+        showToast("Daftar bawaan berhasil dikembalikan.");
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          const topModal = $$(".modal.show").pop();
+          if (topModal) closeModal(topModal);
+        }
+
+        trapTab(event);
+
+        const target = event.target;
+        const typing = target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement ||
+          target.isContentEditable ||
+          (target instanceof Element && Boolean(target.closest("button, a")));
+
+        if (event.code === "Space" && !typing && !$(".modal.show") && !spinning) {
+          event.preventDefault();
+          spin();
+        }
+      });
+
+      // Initialization
+      renderMoodFilters();
+
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        const preferredDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setTheme(savedTheme || (preferredDark ? "dark" : "light"));
+      } catch {
+        setTheme("light");
+      }
+
+      if (settings.provider) $("#defaultProvider").value = settings.provider;
+      if (settings.duration) $("#spinDuration").value = settings.duration;
+      $("#noRepeat").checked = Boolean(settings.noRepeat);
+      $("#soundToggle").textContent = soundEnabled ? "🔊" : "🔇";
+
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(resizeCanvas);
+        resizeObserver.observe(wheel);
+      } else {
+        window.addEventListener("resize", resizeCanvas);
+      }
+
+      renderAll();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
