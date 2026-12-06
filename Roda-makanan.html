@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff9f1" />
+  <title>Roda Keberuntungan Makanan</title>
+  <style>
+    :root {
+      --ink: #29251f;
+      --muted: #81796f;
+      --orange: #f2783b;
+      --orange-dark: #d95d25;
+      --cream: #fff9f1;
+      --white: #fff;
+      --green: #376b4a;
+      --shadow: 0 18px 55px rgba(92, 63, 37, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 10%, rgba(255, 213, 159, .3), transparent 34%),
+        radial-gradient(ellipse at 92% 85%, rgba(199, 224, 192, .32), transparent 32%),
+        var(--cream);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, select { font: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 34px 0 44px;
+    }
+
+    header { text-align: center; margin-bottom: 28px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border: 1px solid #f1dfca;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: #99613d;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 15px 0 8px;
+      font-size: clamp(32px, 6vw, 54px);
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(350px, .92fr);
+      gap: 24px;
+      align-items: center;
+      padding: 24px;
+      border: 1px solid rgba(233, 217, 197, .85);
+      border-radius: 30px;
+      background: rgba(255,255,255,.76);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .wheel-area {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 8px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 490px);
+      aspect-ratio: 1;
+      padding: 15px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff, #f8eee2);
+      box-shadow: 0 12px 30px rgba(79, 51, 26, .14), inset 0 0 0 1px #f1e4d4;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+    }
+
+    .pointer {
+      position: absolute;
+      z-index: 2;
+      top: 3px;
+      left: 50%;
+      width: 35px;
+      height: 44px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 3px 4px rgba(65, 43, 26, .28));
+    }
+
+    .pointer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      border-radius: 5px;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 5px solid #fff;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(97, 52, 23, .25);
+      font-size: 24px;
+    }
+
+    .side-panel { padding: 12px 14px 12px 4px; }
+
+    .panel-heading {
+      margin: 0 0 7px;
+      font-size: 25px;
+      letter-spacing: -.035em;
+    }
+
+    .panel-copy {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    select {
+      width: 100%;
+      min-height: 49px;
+      padding: 0 38px 0 13px;
+      border: 1px solid #e8dfd4;
+      border-radius: 13px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(242, 120, 59, .13);
+    }
+
+    .match-count {
+      min-height: 21px;
+      margin: 14px 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .spin-button {
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--orange), #f49b4e);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 9px 18px rgba(220, 103, 45, .25);
+      transition: transform .18s, box-shadow .18s, opacity .18s;
+    }
+
+    .spin-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 23px rgba(220, 103, 45, .31);
+    }
+
+    .spin-button:active:not(:disabled) { transform: translateY(0); }
+    .spin-button:disabled { opacity: .58; cursor: not-allowed; }
+
+    .hint {
+      margin: 15px 0 0;
+      color: #948b80;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(37, 31, 25, .48);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s, visibility .22s;
+    }
+
+    .modal.show { opacity: 1; visibility: visible; }
+
+    .modal-card {
+      width: min(100%, 420px);
+      padding: 30px;
+      border-radius: 26px;
+      background: #fff;
+      box-shadow: 0 22px 65px rgba(0,0,0,.2);
+      text-align: center;
+      transform: translateY(12px) scale(.98);
+      transition: transform .22s;
+    }
+
+    .modal.show .modal-card { transform: translateY(0) scale(1); }
+
+    .result-emoji {
+      width: 70px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 15px;
+      border-radius: 22px;
+      background: #fff2e8;
+      font-size: 34px;
+    }
+
+    .result-label {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .result-name {
+      margin: 0 0 23px;
+      font-size: clamp(27px, 7vw, 36px);
+      letter-spacing: -.04em;
+    }
+
+    .order-link, .close-button {
+      display: flex;
+      width: 100%;
+      min-height: 51px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .order-link {
+      background: var(--green);
+      color: #fff;
+      transition: background .2s, transform .2s;
+    }
+
+    .order-link:hover { background: #28573a; transform: translateY(-1px); }
+
+    .close-button {
+      margin-top: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      z-index: 20;
+      max-width: calc(100% - 32px);
+      padding: 12px 16px;
+      transform: translate(-50%, 15px);
+      border-radius: 12px;
+      background: #332c25;
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; gap: 12px; padding: 17px; }
+      .wheel-area { width: min(100%, 520px); margin: 0 auto; }
+      .side-panel { padding: 4px 5px 9px; }
+      .panel-heading { font-size: 23px; }
+    }
+
+    @media (max-width: 460px) {
+      .page { width: min(100% - 22px, 1120px); padding-top: 24px; }
+      header { margin-bottom: 19px; }
+      .app { border-radius: 23px; padding: 12px; }
+      .wheel-wrap { padding: 10px; }
+      .pointer { top: 0; width: 29px; height: 37px; }
+      .wheel-center { width: 47px; height: 47px; font-size: 20px; }
+      .filters { gap: 9px; }
+      select { font-size: 13px; padding-left: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">🍽️ Biar nggak bingung makan apa</div>
+      <h1>Roda Keberuntungan <span>Makanan</span></h1>
+      <p class="subtitle">Pilih budget dan mood-mu. Biar roda yang menentukan menu hari ini!</p>
+    </header>
+
+    <section class="app" aria-label="Roda Keberuntungan Makanan">
+      <div class="wheel-area">
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" aria-label="Roda pilihan makanan"></canvas>
+          <div class="wheel-center" aria-hidden="true">🍴</div>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <h2 class="panel-heading">Lagi pengin apa?</h2>
+        <p class="panel-copy">Atur pilihanmu, lalu putar roda untuk menemukan makanan yang pas.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label for="budget">Budget</label>
+            <select id="budget">
+              <option value="all">Semua budget</option>
+              <option value="lt15">&lt; 15k</option>
+              <option value="15to30">15k - 30k</option>
+              <option value="gt30">&gt; 30k</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mood">Mood</label>
+            <select id="mood">
+              <option value="all">Semua mood</option>
+              <option value="Berkuah">Berkuah</option>
+              <option value="Pedas">Pedas</option>
+              <option value="Nasi">Nasi</option>
+              <option value="Gorengan">Gorengan</option>
+              <option value="Manis">Manis</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="match-count" id="matchCount" aria-live="polite"></p>
+        <button class="spin-button" id="spinButton" type="button">🎯 Putar Roda!</button>
+        <p class="hint">Semua pilihan disesuaikan dengan filter yang kamu pilih.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultName">
+    <div class="modal-card">
+      <div class="result-emoji" aria-hidden="true">🤤</div>
+      <p class="result-label">Pilihanmu hari ini</p>
+      <h2 class="result-name" id="resultName"></h2>
+      <a class="order-link" id="orderLink" href="#" target="_blank" rel="noopener noreferrer">Pesan Sekarang ↗</a>
+      <button class="close-button" id="closeModal" type="button">Tutup</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const foods = [
+      { name: "Soto Ayam", budget: "15to30", mood: "Berkuah", link: "https://gofood.co.id/" },
+      { name: "Bakso", budget: "15to30", mood: "Berkuah", link: "https://food.grab.com/" },
+      { name: "Seblak", budget: "lt15", mood: "Pedas", link: "https://gofood.co.id/" },
+      { name: "Nasi Goreng", budget: "15to30", mood: "Nasi", link: "https://food.grab.com/" },
+      { name: "Pisang Goreng", budget: "lt15", mood: "Gorengan", link: "https://gofood.co.id/" },
+      { name: "Martabak Manis", budget: "gt30", mood: "Manis", link: "https://food.grab.com/" },
+      { name: "Mie Ayam", budget: "15to30", mood: "Berkuah", link: "https://gofood.co.id/" },
+      { name: "Ayam Geprek", budget: "15to30", mood: "Pedas", link: "https://food.grab.com/" },
+      { name: "Gudeg", budget: "gt30", mood: "Nasi", link: "https://gofood.co.id/" },
+      { name: "Tahu Isi", budget: "lt15", mood: "Gorengan", link: "https://food.grab.com/" },
+      { name: "Klepon", budget: "lt15", mood: "Manis", link: "https://gofood.co.id/" },
+      { name: "Rawon", budget: "gt30", mood: "Berkuah", link: "https://food.grab.com/" },
+      { name: "Rendang", budget: "gt30", mood: "Nasi", link: "https://gofood.co.id/" },
+      { name: "Cireng", budget: "lt15", mood: "Gorengan", link: "https://food.grab.com/" },
+      { name: "Pempek", budget: "15to30", mood: "Pedas", link: "https://gofood.co.id/" },
+      { name: "Es Cendol", budget: "lt15", mood: "Manis", link: "https://food.grab.com/" },
+      { name: "Sate Ayam", budget: "gt30", mood: "Nasi", link: "https://gofood.co.id/" },
+      { name: "Lontong Sayur", budget: "15to30", mood: "Berkuah", link: "https://food.grab.com/" },
+      { name: "Bakwan", budget: "lt15", mood: "Gorengan", link: "https://gofood.co.id/" },
+      { name: "Ayam Penyet", budget: "15to30", mood: "Pedas", link: "https://food.grab.com/" }
+    ];
+
+    const colors = ["#F28B54", "#F5BE66", "#7EAA83", "#87B7BA", "#B493C6", "#E77F81", "#E5A76D", "#80A4C3"];
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const budgetSelect = document.getElementById("budget");
+    const moodSelect = document.getElementById("mood");
+    const spinButton = document.getElementById("spinButton");
+    const matchCount = document.getElementById("matchCount");
+    const modal = document.getElementById("resultModal");
+    const toast = document.getElementById("toast");
+
+    let rotation = 0;
+    let displayedFoods = [...foods];
+    let spinning = false;
+    let toastTimer;
+
+    function getFilteredFoods() {
+      const budget = budgetSelect.value;
+      const mood = moodSelect.value;
+      return foods.filter(food =>
+        (budget === "all" || food.budget === budget) &&
+        (mood === "all" || food.mood === mood)
+      );
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const rect = canvas.getBoundingClientRect();
+      const size = rect.width;
+      if (!size) return;
+
+      const center = size / 2;
+      const radius = center - 3;
+      ctx.clearRect(0, 0, size, size);
+
+      if (!displayedFoods.length) {
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#f4ede4";
+        ctx.fill();
+        ctx.fillStyle = "#776e64";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "700 15px system-ui, sans-serif";
+        ctx.fillText("Tidak ada pilihan", center, center);
+        return;
+      }
+
+      const step = (Math.PI * 2) / displayedFoods.length;
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(rotation);
+
+      displayedFoods.forEach((food, index) => {
+        const start = -Math.PI / 2 + index * step;
+        const end = start + step;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.9)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(start + step / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = "rgba(46, 34, 24, .24)";
+        ctx.shadowBlur = 3;
+        const fontSize = Math.max(9, Math.min(15, 170 / displayedFoods.length + 7));
+        ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+        const maxWidth = radius * .62;
+        let label = food.name;
+        while (ctx.measureText(label).width > maxWidth && label.length > 4) {
+          label = label.slice(0, -2) + "…";
+        }
+        ctx.fillText(label, radius * .82, 0, maxWidth);
+        ctx.restore();
+      });
+
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,.95)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function updateWheel() {
+      if (spinning) return;
+      displayedFoods = getFilteredFoods();
+      matchCount.textContent = displayedFoods.length
+        ? `${displayedFoods.length} pilihan cocok dengan filter kamu`
+        : "Belum ada makanan yang cocok. Coba ubah filter.";
+      spinButton.disabled = displayedFoods.length === 0;
+      drawWheel();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function spin() {
+      if (spinning) return;
+      displayedFoods = getFilteredFoods();
+
+      if (!displayedFoods.length) {
+        updateWheel();
+        showToast("Tidak ada makanan yang cocok. Silakan ubah filter.");
+        return;
+      }
+
+      spinning = true;
+      spinButton.disabled = true;
+
+      const selectedIndex = Math.floor(Math.random() * displayedFoods.length);
+      const step = (Math.PI * 2) / displayedFoods.length;
+      const target = (((-((selectedIndex + .5) * step)) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const current = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const extraTurns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const distance = extraTurns + ((target - current + Math.PI * 2) % (Math.PI * 2));
+      const startRotation = rotation;
+      const duration = 4900;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        rotation = startRotation + distance * eased;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          rotation = target;
+          drawWheel();
+          spinning = false;
+          spinButton.disabled = false;
+          showResult(displayedFoods[selectedIndex]);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function showResult(food) {
+      document.getElementById("resultName").textContent = food.name;
+      document.getElementById("orderLink").href = food.link;
+      modal.classList.add("show");
+      document.getElementById("closeModal").focus();
+    }
+
+    function closeResult() {
+      modal.classList.remove("show");
+      spinButton.focus();
+    }
+
+    budgetSelect.addEventListener("change", updateWheel);
+    moodSelect.addEventListener("change", updateWheel);
+    spinButton.addEventListener("click", spin);
+    document.getElementById("closeModal").addEventListener("click", closeResult);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeResult();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("show")) closeResult();
+    });
+
+    new ResizeObserver(resizeCanvas).observe(canvas);
+    updateWheel();
+    resizeCanvas();
+  </script>
+</body>
+</html>
